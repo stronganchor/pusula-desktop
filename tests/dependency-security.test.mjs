@@ -39,8 +39,8 @@ test('transitive frontend build dependencies stay above advisory floors', () => 
   }
 })
 
-test('Vite stays above the Windows editor command-injection advisory floor', () => {
-  const minimum = '6.4.4'
+test('Vite stays above the editor injection and filesystem deny-bypass advisory floors', () => {
+  const minimum = '6.4.5'
   const requested = packageManifest.devDependencies?.vite
   assert.match(requested, /^\^6\.\d+\.\d+$/, 'keep the compatible Vite 6 update range')
   assertVersionAtLeast(requested.slice(1), minimum, 'Vite manifest minimum')

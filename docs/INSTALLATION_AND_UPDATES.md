@@ -87,8 +87,9 @@ Minisign and refuses to publish an installer whose Authenticode status is
 anything other than the documented `NotSigned` state.
 
 Before packaging a release, run `npm run test:frontend`, `npm audit`, and the
-locked desktop Rust tests. The dependency checks enforce Vite 6.4.4 for its
-Windows editor command-injection fixes and rustls 0.23.46 / rustls-webpki
+locked desktop Rust tests. The dependency checks enforce Vite 6.4.5 for its
+Windows editor command-injection and filesystem deny-bypass fixes
+(GHSA-8g5g-mxqh-grgj), and rustls 0.23.46 / rustls-webpki
 0.103.16 for the TLS advisory fixes. Recheck the actual Windows dependency
 graph when updating the locks: a package listed only for another target is
 not evidence that its vulnerable path runs in the supported build. Keep the

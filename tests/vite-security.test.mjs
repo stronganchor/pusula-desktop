@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { createServer } from 'vite'
 
 test('Vite denies sensitive files even when import queries are appended', { timeout: 30_000 }, async () => {
-  const temporaryDirectory = path.resolve(os.tmpdir())
+  // Hosted Windows os.tmpdir() can contain an 8.3 alias (for example RUNNER~1).
+  // Vite deliberately denies paths containing '~'; use the canonical CI temp
+  // directory so the public-file control tests serving, rather than that guard.
+  const temporaryDirectory = await realpath(process.env.RUNNER_TEMP || os.tmpdir())
   const root = await mkdtemp(path.join(temporaryDirectory, 'pusula-vite-security-'))
   const marker = 'PUSULA_PRIVATE_FIXTURE_MUST_NOT_BE_SERVED'
   let server
@@ -29,7 +32,7 @@ test('Vite denies sensitive files even when import queries are appended', { time
     assert.ok(address && typeof address !== 'string')
     const origin = `http://127.0.0.1:${address.port}`
     const publicResponse = await fetch(`${origin}/public.txt`, { signal: AbortSignal.timeout(5_000) })
-    assert.equal(publicResponse.status, 200)
+    assert.equal(publicResponse.status, 200, `public control must be served from ${root}`)
     assert.equal(await publicResponse.text(), 'public fixture')
 
     for (const query of ['', '?raw', '?import&raw', '?import&url&inline']) {

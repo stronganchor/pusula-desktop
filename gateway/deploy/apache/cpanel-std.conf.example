@@ -2,7 +2,8 @@
 # /etc/apache2/conf.d/userdata/std/2_4/__CPANEL_USER__/__VHOST__/pusula-backup-gateway.conf
 #
 # __VHOST__ is the actual cPanel Apache vhost name for
-# pusula-backup.stronganchortech.com. This non-TLS vhost only redirects.
+# pusula-backup.stronganchortech.com. Leave HTTP validation files to cPanel.
 
 RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/[A-Za-z0-9_-]+$
 RewriteRule ^ https://pusula-backup.stronganchortech.com%{REQUEST_URI} [R=308,L,NE]

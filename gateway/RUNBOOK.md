@@ -41,6 +41,16 @@ treated as a reason to block local Pusula writes.
    `ProxyPass` before the catch-all route. Rebuild Apache configuration and
    require `apachectl -t` success before reload.
 
+   Keep the HTTP ACME challenge exception ahead of the redirect. AutoSSL
+   serves temporary tokens from the HTTP document root. The HTTPS proxy
+   sends unknown paths to the gateway, where those requests return 404.
+   Before relying on renewal, fetch a temporary token under
+   `/.well-known/acme-challenge/` over public HTTP and at the origin.
+   Verify 200 with the exact bytes and no redirect, then remove the file.
+   Verify an ordinary HTTP path still returns 308 to the same path on
+   HTTPS. After renewal, check the certificate for the deployed hostname
+   and verify `/healthz` returns 204 over trusted HTTPS.
+
 6. Run migration while the service remains stopped:
 
    ```sh
